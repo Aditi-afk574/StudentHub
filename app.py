@@ -43,11 +43,9 @@ div[data-testid="stMetric"] {background:white;border:1px solid #e3eaf3;border-ra
 @st.cache_data
 def load_data():
     candidates = [
-        BASE_DIR / "dataset" / "Pune_Student_Neighborhood_ML_Final_2026.xlsx",
         BASE_DIR / "Pune_Student_Neighborhood_ML_Final_2026.xlsx",
-        BASE_DIR / "dataset" / "Pune_Student_Neighborhood_Realistic_2026.xlsx",
         BASE_DIR / "Pune_Student_Neighborhood_Realistic_2026.xlsx",
-        BASE_DIR / "dataset" / "pune_student_neighborhoods.csv",
+        BASE_DIR / "pune_student_neighborhoods.csv",
     ]
     for path in candidates:
         if path.exists():
@@ -65,8 +63,8 @@ def load_data():
                 raise ValueError("Dataset has fewer than 3 complete locality records. Add the completed 154-row dataset.")
             return data
     raise FileNotFoundError(
-        "Completed dataset not found. Add your Excel workbook to the dataset/ folder and name it "
-        "'Pune_Student_Neighborhood_ML_Final_2026.xlsx'. See README.md."
+        "Input file not found. Place 'Pune_Student_Neighborhood_ML_Final_2026.xlsx' "
+        "in the same folder as app.py. See README.md."
     )
 
 @st.cache_data
@@ -90,7 +88,7 @@ except Exception as exc:
     <p>Explore student neighborhoods using machine learning, locality data and interactive maps.</p></div>
     """, unsafe_allow_html=True)
     st.error(str(exc))
-    st.info("The app code is ready. Place your completed Excel dataset in the dataset folder, then restart Streamlit.")
+    st.info("Place the completed Excel workbook beside app.py, then restart Streamlit.")
     st.stop()
 
 with st.sidebar:
@@ -125,7 +123,7 @@ c.metric("ML input features", str(len(FEATURES)))
 d.metric("Silhouette score", f"{sil:.3f}" if np.isfinite(sil) else "N/A",
          help="Cluster quality diagnostic, not model accuracy.")
 
-overview, ml, map_tab, data_tab = st.tabs(["📊 Overview", "🧠 ML Analysis", "📍 Pune Map", "📋 Dataset"])
+overview, ml, map_tab = st.tabs(["📊 Overview", "🧠 ML Analysis", "📍 Pune Map"])
 with overview:
     left, right = st.columns(2)
     with left:
@@ -186,12 +184,6 @@ with map_tab:
                                 tooltip=str(row["Area"]),
                                 popup=folium.Popup(popup, max_width=280)).add_to(fmap)
         st_folium(fmap, use_container_width=True, height=620, returned_objects=[], key="pune_map")
-
-with data_tab:
-    st.subheader("Locality-level records")
-    st.dataframe(view, use_container_width=True, hide_index=True)
-    st.download_button("Download filtered data (CSV)", view.to_csv(index=False).encode("utf-8"),
-                       "pune_student_neighborhoods_filtered.csv", "text/csv")
 
 with st.expander("Methodology and data limitations"):
     st.markdown("""
